@@ -1,0 +1,253 @@
+/* Banners and Popups: admin edit screen. */
+
+#bap_settings [hidden] {
+  display: none !important;
+}
+
+.bap-targeting-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bap-targeting-group + .bap-targeting-group {
+  margin-top: 20px;
+}
+
+.bap-targeting-label {
+  display: block;
+  margin: 0 0 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+/* Rule rows. */
+.bap-rules__list {
+  margin: 0 0 8px;
+}
+
+.bap-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.bap-rule__page,
+.bap-rule__prefix {
+  position: relative;
+}
+
+.bap-rule__results {
+  position: absolute;
+  z-index: 100;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  margin: 2px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #8c8f94;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.bap-rule__results li {
+  margin: 0;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.bap-rule__results li[role="option"]:hover,
+.bap-rule__results li.is-active {
+  background: #2271b1;
+  color: #fff;
+}
+
+.bap-rule__results li.is-empty {
+  color: #646970;
+  cursor: default;
+}
+
+.bap-rule__result-meta {
+  display: block;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.bap-rules__help {
+  margin: -4px 0 8px;
+}
+
+/* Message heading above the editor. */
+.bap-message-heading {
+  margin: 1.5em 0 0.5em;
+  padding: 0 !important;
+  font-size: 1.1em !important;
+}
+
+/* Tabs (core nav-tab look, as buttons). */
+.bap-tabs__nav {
+  margin: 0 0 16px;
+}
+
+button.nav-tab.bap-tabs__tab {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.bap-tabs__panel {
+  padding: 0 2px;
+}
+
+/* Without JavaScript every panel shows; space them out. */
+.bap-tabs__panel + .bap-tabs__panel {
+  margin-top: 24px;
+}
+
+/* Style tab. */
+.bap-style-intro {
+  margin-top: 0;
+}
+
+.bap-section-title {
+  margin: 24px 0 4px;
+  font-size: 1.05em;
+}
+
+.bap-section-title:first-of-type {
+  margin-top: 8px;
+}
+
+.bap-style-table th {
+  width: 160px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.bap-style-table td {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.bap-length {
+  width: 6.5em;
+}
+
+.bap-spacing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bap-spacing__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.bap-spacing__label {
+  font-size: 11px;
+  color: #646970;
+}
+
+.bap-image-field__preview img {
+  display: block;
+  max-width: 240px;
+  height: auto;
+  border: 1px solid #dcdcde;
+}
+
+.bap-custom-css + .CodeMirror,
+.bap-tabs__panel .CodeMirror {
+  height: 200px;
+  border: 1px solid #dcdcde;
+}
+
+/* Timing heading in the Rules tab. */
+.bap-section-title--rules {
+  margin-top: 28px;
+}
+
+/* Color grid: Background and Text columns, one row per element. */
+.bap-color-grid {
+  margin: 8px 0 0;
+  border-collapse: collapse;
+}
+
+.bap-color-grid th,
+.bap-color-grid td {
+  padding: 8px 24px 8px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.bap-color-grid thead th {
+  padding-bottom: 4px;
+  font-weight: 600;
+}
+
+.bap-color-grid tbody th {
+  width: 120px;
+  padding-top: 12px;
+  font-weight: 600;
+}
+
+.bap-color-grid__sublabel {
+  margin: 4px 0 0 !important;
+  font-size: 12px !important;
+}
+
+/* Popup button below the editor, boxed like the editor. */
+.bap-link-field {
+  margin: 28px 0 20px;
+}
+
+.bap-link-field .bap-message-heading {
+  margin-top: 0;
+}
+
+.bap-link-field__box {
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #dcdcde;
+}
+
+.bap-link-field__box .description:last-child {
+  margin-bottom: 0;
+}
+
+.bap-link-field.has-dialog .bap-link-field__inputs {
+  display: none;
+}
+
+.bap-link-field__preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  background: #f6f7f7;
+  border-radius: 4px;
+}
+
+.bap-link-field__url {
+  word-break: break-all;
+}
+
+.bap-link-field__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 4px;
+}
+
+.bap-link-field [hidden] {
+  display: none !important;
+}
