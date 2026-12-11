@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Banners and Popups
  * Description: URL-targeted site banners and modal popups. Manage them under Banners and Popups in the admin menu.
- * Version: 1.0.5
+ * Version: 1.0.6
  * Requires at least: 6.0
  * Tested up to: 7.2
  * Requires PHP: 7.4
@@ -34,6 +34,7 @@ if ( is_admin() ) {
 }
 
 add_action( 'init', 'bap_register_post_types' );
+add_action( 'admin_menu', 'bap_add_popup_submenu', 20 );
 
 add_filter( 'body_class', 'bap_body_class' );
 add_action( 'wp_enqueue_scripts', 'bap_maybe_enqueue_assets' );

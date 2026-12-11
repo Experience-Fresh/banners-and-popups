@@ -2,6 +2,10 @@
 
 Newest first. Each release needs a section here before it's tagged; installed sites show it in **View version details**.
 
+## 1.0.6
+
+- Added an **Add Popup** link to the admin menu, under **Popups**.
+
 ## 1.0.5
 
 - Renamed to **Banners and Popups**. The plugin folder, main file, text domain and zip are now `banners-and-popups`.

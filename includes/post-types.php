@@ -118,6 +118,28 @@ function bap_register_post_types() {
 }
 
 /**
+ * Add an "Add Popup" link under Popups in the admin menu.
+ *
+ * WordPress only adds an "Add" link for the post type that owns the menu
+ * (banners); popups are listed inside it, so theirs is added here. Runs after
+ * core builds the post type submenus, so it lands right after "Popups".
+ */
+function bap_add_popup_submenu() {
+	$popup = get_post_type_object( 'bap_popup' );
+	if ( ! $popup ) {
+		return;
+	}
+
+	add_submenu_page(
+		'edit.php?post_type=bap_banner',
+		$popup->labels->add_new_item,
+		$popup->labels->add_new,
+		$popup->cap->create_posts,
+		'post-new.php?post_type=bap_popup'
+	);
+}
+
+/**
  * Button and timing settings stored as post meta, mapped to their defaults.
  * Stored under the meta key "_bap_{name}". Banners have none.
  *
