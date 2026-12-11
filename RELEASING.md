@@ -38,6 +38,16 @@ Sites need a copy installed once by hand: **Plugins → Add New → Upload Plugi
 
 Use the `banners-and-popups.zip` attached to the release, not GitHub's green **Code → Download ZIP** button or the release's "Source code" links. Those contain the whole repository (build files included) in a folder named `banners-and-popups-main` or `banners-and-popups-1.0.x`.
 
+## Testing on a local site
+
+Symlink the repository into a test site's plugins folder, so edits show up on refresh:
+
+```sh
+ln -s ~/"Local Sites/banners-and-popups" ~/"Local Sites/<site>/app/public/wp-content/plugins/banners-and-popups"
+```
+
+Because the folder contains `.git`, the plugin doesn't check for updates there. The Plugins screen shows **Updates off: development copy (Git checkout)**. An update would delete the plugin folder, which through the symlink is the repository. To test the update flow itself, use a site with a normal install from a release zip.
+
 ## Moving the repository
 
 If the repository moves to a different owner or name, update `Update URI` and release a new version from the *old* location first. Installed sites only learn the new address from an update.

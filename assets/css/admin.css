@@ -251,3 +251,25 @@ button.nav-tab.bap-tabs__tab {
 .bap-link-field [hidden] {
   display: none !important;
 }
+
+/* Banner position choices in the Rules tab. */
+.bap-positions {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+}
+
+.bap-position {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.bap-position input {
+  margin-top: 2px;
+}
+
+.bap-position .description {
+  display: block;
+  margin-top: 2px;
+}

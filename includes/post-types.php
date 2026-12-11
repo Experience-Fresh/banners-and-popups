@@ -118,6 +118,28 @@ function bap_register_post_types() {
 }
 
 /**
+ * Banner positions, mapped to label and description. '' is the default.
+ *
+ * @return array<string,array{0:string,1:string}>
+ */
+function bap_get_banner_positions() {
+	return array(
+		''       => array(
+			__( 'Above the header', 'banners-and-popups' ),
+			__( 'Scrolls away with the page. A fixed or sticky header is moved down while the banner is visible, then slides back up.', 'banners-and-popups' ),
+		),
+		'pinned' => array(
+			__( 'Pinned to the top of the screen', 'banners-and-popups' ),
+			__( 'Always visible. A fixed or sticky header stays just below it.', 'banners-and-popups' ),
+		),
+		'bottom' => array(
+			__( 'Pinned to the bottom of the screen', 'banners-and-popups' ),
+			__( 'Always visible, and never touches the header, so it works with any theme.', 'banners-and-popups' ),
+		),
+	);
+}
+
+/**
  * Add an "Add Popup" link under Popups in the admin menu.
  *
  * WordPress only adds an "Add" link for the post type that owns the menu
@@ -151,6 +173,7 @@ function bap_get_meta_fields( $post_type ) {
 		return array(
 			'link_url'     => '',
 			'link_new_tab' => '',
+			'position'     => '',
 		);
 	}
 
@@ -195,6 +218,10 @@ function bap_sanitize_meta( $key, $raw ) {
 		case 'button_new_tab':
 		case 'link_new_tab':
 			return '' !== $raw ? '1' : '';
+
+		case 'position':
+			// '' = above the header (default); see bap_get_banner_positions().
+			return array_key_exists( $raw, bap_get_banner_positions() ) && '' !== $raw ? $raw : '';
 
 		case 'delay':
 		case 'cookie_minutes':

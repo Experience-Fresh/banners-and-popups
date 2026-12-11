@@ -44,7 +44,7 @@ function bap_render_banner_markup() {
 
 	$has_link = '' !== $banner['link_url'];
 	?>
-	<div id="bap-banner" class="bap-banner<?php echo $has_link ? ' bap-banner--linked' : ''; ?>">
+	<div id="bap-banner" class="bap-banner<?php echo $has_link ? ' bap-banner--linked' : ''; ?>" data-position="<?php echo esc_attr( ! empty( $banner['position'] ) ? $banner['position'] : 'top' ); ?>">
 		<div class="bap-banner__inner">
 			<div class="bap-banner__message"><?php echo wp_kses_post( $banner['message'] ); ?></div>
 		</div>
@@ -162,7 +162,15 @@ function bap_enqueue_assets() {
 			 *
 			 * @param string $selector CSS selector.
 			 */
-			'bannerTarget' => (string) apply_filters( 'bap_banner_insert_before', '' ),
+			'bannerTarget'  => (string) apply_filters( 'bap_banner_insert_before', '' ),
+
+			/**
+			 * Whether to move fixed and sticky headers below the banner. Return
+			 * false to handle it in the theme with --bap-banner-offset instead.
+			 *
+			 * @param bool $offset Default true.
+			 */
+			'offsetHeaders' => (bool) apply_filters( 'bap_offset_headers', true ),
 		)
 	);
 

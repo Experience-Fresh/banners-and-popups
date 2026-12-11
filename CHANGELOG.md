@@ -2,6 +2,14 @@
 
 Newest first. Each release needs a section here before it's tagged; installed sites show it in **View version details**.
 
+## 1.0.9
+
+- Fixed and sticky headers no longer jump or leave a gap below a banner. The header is moved down while the banner is visible, then slides back up as it scrolls away. This works with headers that are always fixed, sticky, or switched to fixed by the theme as you scroll.
+- New **Position** setting for banners (Rules tab): **Above the header** (default), **Pinned to the top of the screen**, or **Pinned to the bottom of the screen**.
+- The banner ignores themes' spacing between page sections, which left a gap above it in block themes such as Ipsum.
+- Development copies (a plugin folder containing `.git`, such as a Git checkout symlinked into a test site) no longer check for updates. An update deletes the plugin folder first, which would have wiped the working copy. The Plugins screen notes when updates are off for this reason.
+- Themes can position their own headers with the `--bap-banner-height` and `--bap-banner-offset` CSS variables, and turn the automatic offset off with the `bap_offset_headers` filter.
+
 ## 1.0.8
 
 - Banners can link somewhere: an optional **Link** below the editor, set in the same link dialog as the popup button, makes the whole banner clickable. Links inside the message still work.
