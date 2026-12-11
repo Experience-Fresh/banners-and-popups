@@ -12,6 +12,10 @@
    --bap-button-color       Popup button text color
    --bap-close-color        Popup close (×) color (default: the text color, or white over an image)
    --bap-backdrop           Popup backdrop color
+
+   Set by the script on <html>, for themes that position their own headers:
+   --bap-banner-height      The banner's height
+   --bap-banner-offset      How much of the banner is on screen at the top (0 once scrolled away)
    ============================================================================= */
 
 /* =============================================================================
@@ -19,6 +23,9 @@
    ============================================================================= */
 
 .bap-banner {
+  /* Ignore themes' spacing between page sections (e.g. block themes' gap above
+     every child of .wp-site-blocks). The Style tab's margin still applies. */
+  margin: 0;
   width: 100%;
   min-height: 80px;
   display: flex;
@@ -47,6 +54,38 @@
 .bap-banner__message p {
   margin: 0.25rem 0 0;
   color: inherit;
+}
+
+/* Positions (classes added by the script; without JavaScript the banner
+   simply sits at the top of the page). The script also adds a spacer that
+   keeps the banner's room in the page. */
+.bap-banner--top,
+.bap-banner--pinned,
+.bap-banner--bottom {
+  left: 0;
+  right: 0;
+  z-index: 9990;
+}
+
+/* Above the header: placed at its spot in the page (top set by the script), scrolls away. */
+.bap-banner--top {
+  position: absolute;
+}
+
+.bap-banner--pinned {
+  position: fixed;
+  top: 0; /* moved below the admin bar by the script */
+}
+
+.bap-banner--bottom {
+  position: fixed;
+  bottom: 0;
+}
+
+.bap-banner-spacer {
+  display: block;
+  width: 100%;
+  margin: 0;
 }
 
 /* Whole-banner link (optional): covers the banner. Links inside the message

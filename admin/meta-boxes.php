@@ -110,11 +110,26 @@ function bap_get_settings_values( $post ) {
 function bap_render_rules_panel( $post ) {
 	bap_render_targeting_panel( $post );
 
-	if ( 'bap_popup' !== $post->post_type ) {
+	$values = bap_get_settings_values( $post );
+
+	if ( 'bap_banner' === $post->post_type ) {
+		?>
+		<h3 class="bap-section-title bap-section-title--rules"><?php esc_html_e( 'Position', 'banners-and-popups' ); ?></h3>
+		<fieldset class="bap-positions">
+			<legend class="screen-reader-text"><?php esc_html_e( 'Position', 'banners-and-popups' ); ?></legend>
+			<?php foreach ( bap_get_banner_positions() as $value => $position ) : ?>
+				<label class="bap-position">
+					<input type="radio" name="bap[position]" value="<?php echo esc_attr( $value ); ?>" <?php checked( $values['position'], $value ); ?>>
+					<span>
+						<strong><?php echo esc_html( $position[0] ); ?></strong>
+						<span class="description"><?php echo esc_html( $position[1] ); ?></span>
+					</span>
+				</label>
+			<?php endforeach; ?>
+		</fieldset>
+		<?php
 		return;
 	}
-
-	$values = bap_get_settings_values( $post );
 	?>
 	<h3 class="bap-section-title bap-section-title--rules"><?php esc_html_e( 'Timing', 'banners-and-popups' ); ?></h3>
 	<table class="form-table bap-style-table" role="presentation">

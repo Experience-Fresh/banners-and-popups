@@ -17,6 +17,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Whether this copy is a development checkout (it has a .git folder, or a
+ * .git file in a Git worktree). Release zips never include .git.
+ *
+ * Updates are switched off for these: updating deletes the plugin folder
+ * before installing the new version, which would wipe the working copy and
+ * its Git history, including through a symlink from a test site.
+ *
+ * @return bool
+ */
+function bap_is_development_copy() {
+	/**
+	 * Whether to treat this copy as a development checkout (no updates).
+	 *
+	 * @param bool $is_dev Default: whether the plugin folder contains .git.
+	 */
+	return (bool) apply_filters( 'bap_is_development_copy', file_exists( BAP_PLUGIN_DIR . '.git' ) );
+}
+
+/**
  * The "owner/repo" named by the Update URI header, or '' if it isn't a GitHub repository URL.
  *
  * @param string $update_uri Update URI header value.
@@ -82,7 +101,7 @@ function bap_get_update_manifest( $repo, $force = false ) {
  * @return array|false
  */
 function bap_check_for_update( $update, $plugin_data, $plugin_file ) {
-	if ( plugin_basename( BAP_PLUGIN_FILE ) !== $plugin_file ) {
+	if ( plugin_basename( BAP_PLUGIN_FILE ) !== $plugin_file || bap_is_development_copy() ) {
 		return $update;
 	}
 
@@ -119,7 +138,7 @@ add_filter( 'update_plugins_github.com', 'bap_check_for_update', 10, 3 );
  */
 function bap_plugin_information( $result, $action, $args ) {
 	$slug = dirname( plugin_basename( BAP_PLUGIN_FILE ) );
-	if ( 'plugin_information' !== $action || empty( $args->slug ) || $slug !== $args->slug ) {
+	if ( 'plugin_information' !== $action || empty( $args->slug ) || $slug !== $args->slug || bap_is_development_copy() ) {
 		return $result;
 	}
 
@@ -205,3 +224,19 @@ function bap_keep_plugin_folder( $source, $remote_source, $upgrader, $hook_extra
 	return new WP_Error( 'bap_rename_failed', __( 'The update could not keep the plugin\'s folder name, so it was stopped. The installed version still works.', 'banners-and-popups' ) );
 }
 add_filter( 'upgrader_source_selection', 'bap_keep_plugin_folder', 10, 4 );
+
+/**
+ * Say on the Plugins screen when updates are off because this is a
+ * development checkout, so a missing update notice isn't a mystery.
+ *
+ * @param string[] $meta        Links and notes under the plugin description.
+ * @param string   $plugin_file Plugin basename.
+ * @return string[]
+ */
+function bap_development_copy_note( $meta, $plugin_file ) {
+	if ( plugin_basename( BAP_PLUGIN_FILE ) === $plugin_file && bap_is_development_copy() ) {
+		$meta[] = esc_html__( 'Updates off: development copy (Git checkout)', 'banners-and-popups' );
+	}
+	return $meta;
+}
+add_filter( 'plugin_row_meta', 'bap_development_copy_note', 10, 2 );

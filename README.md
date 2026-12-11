@@ -25,7 +25,7 @@ Below the editor, the settings box has tabs:
 
 | Tab | Settings |
 |---|---|
-| **Rules** | **Show on** and **Hide on** rules. See [Targeting](#targeting). Popups also have **Timing**: **Delay (ms)** before the popup opens, and **Hide after closing (minutes)**, how long a visitor won't see it again after closing it (0 shows it on every visit). |
+| **Rules** | **Show on** and **Hide on** rules. See [Targeting](#targeting). Banners also have **Position** (see [Banner placement](#banner-placement)). Popups also have **Timing**: **Delay (ms)** before the popup opens, and **Hide after closing (minutes)**, how long a visitor won't see it again after closing it (0 shows it on every visit). |
 | **Style** | See [Styling](#styling). |
 
 The list screens show where each entry shows. A banner needs a message to appear. A popup needs a message, an image, or a button.
@@ -136,13 +136,48 @@ To change defaults for every banner and popup, set these in the theme's CSS (for
 
 ## Banner placement
 
-The targeted banner is moved to just before the first `.site-header` element on the page. If there isn't one, it goes before the first `header`, then `main`, then the first element in `<body>`. To place it somewhere else, return a CSS selector from the `bap_banner_insert_before` filter:
+Each banner's **Rules** tab has a **Position**:
+
+| Position | Behavior |
+|---|---|
+| **Above the header** (default) | Sits above the header and scrolls away with the page. A fixed or sticky header is moved down while the banner is visible, then slides back up, so it doesn't jump or leave a gap. |
+| **Pinned to the top of the screen** | Always visible. A fixed or sticky header stays just below it. |
+| **Pinned to the bottom of the screen** | Always visible, and never touches the header. Use it if a theme's header still misbehaves with the other two. |
+
+### Where it goes in the page
+
+The banner is moved to just before the first `.site-header` element. If there isn't one, it goes before the first `header`, then `main`, then the first element in `<body>`. To place it somewhere else, return a CSS selector from the `bap_banner_insert_before` filter:
 
 ```php
 add_filter( 'bap_banner_insert_before', fn() => '#masthead' );
 ```
 
-The banner is inserted before the first element that matches.
+The banner is inserted before the first element that matches. An invisible spacer (`.bap-banner-spacer`) keeps its room in the page, so padding a theme adds when its header turns fixed doesn't push the banner down.
+
+### Fixed and sticky headers
+
+For **Above the header** and **Pinned to the top**, the plugin's script finds fixed or sticky headers that come after the banner and sets their `top` to clear the visible part of the banner. It:
+
+- works whether the header is fixed from the start, sticky, or switched to fixed by the theme's script as you scroll;
+- keeps the admin bar offset, and corrects themes that measured the banner on load and kept that gap;
+- skips anything inside an element with the class `bap-no-offset`, plus full-screen menus and overlays.
+
+To handle it in the theme instead, turn this off and use the live values the script sets on `<html>`:
+
+```php
+add_filter( 'bap_offset_headers', '__return_false' );
+```
+
+| Variable | Value |
+|---|---|
+| `--bap-banner-height` | The banner's height |
+| `--bap-banner-offset` | How much of the banner is on screen at the top: its height at the top of the page, 0 once scrolled away. Always the full height when pinned to the top, 0 when pinned to the bottom. |
+
+```css
+.site-header.is-fixed { top: var(--bap-banner-offset, 0px); }
+```
+
+Without JavaScript, the banner simply sits at the top of the page.
 
 ## CSS class reference
 
@@ -152,6 +187,8 @@ For Custom CSS or theme CSS:
 |---|---|
 | `.bap-banner` | Banner wrapper |
 | `.bap-banner__message` | Banner message |
+| `.bap-banner--top` / `--pinned` / `--bottom` | The banner's position |
+| `.bap-banner-spacer` | Invisible spacer that keeps the banner's room in the page |
 | `.bap-banner--linked` | Added to the banner when the whole banner is a link |
 | `.bap-banner__link` | The link covering the whole banner |
 | `.bap-popup` | Popup `<dialog>` |
