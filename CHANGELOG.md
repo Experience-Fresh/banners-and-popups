@@ -2,6 +2,10 @@
 
 Newest first. Each release needs a section here before it's tagged; installed sites show it in **View version details**.
 
+## 1.0.7
+
+- Updates keep the plugin's installed folder name. Before, a copy installed from GitHub's **Download ZIP** (folder `banners-and-popups-main`) was deactivated after updating.
+
 ## 1.0.6
 
 - Added an **Add Popup** link to the admin menu, under **Popups**.

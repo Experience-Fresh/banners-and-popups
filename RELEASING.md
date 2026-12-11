@@ -36,6 +36,8 @@ To build locally without releasing, run `python3 bin/build.py`. The files go to 
 
 Sites need a copy installed once by hand: **Plugins → Add New → Upload Plugin**, using `banners-and-popups.zip` from a release. Every update after that is one click.
 
+Use the `banners-and-popups.zip` attached to the release, not GitHub's green **Code → Download ZIP** button or the release's "Source code" links. Those contain the whole repository (build files included) in a folder named `banners-and-popups-main` or `banners-and-popups-1.0.x`.
+
 ## Moving the repository
 
 If the repository moves to a different owner or name, update `Update URI` and release a new version from the *old* location first. Installed sites only learn the new address from an update.

@@ -168,3 +168,40 @@ function bap_clear_update_cache( $upgrader, $options ) {
 	}
 }
 add_action( 'upgrader_process_complete', 'bap_clear_update_cache', 10, 2 );
+
+/**
+ * Keep the installed folder name when updating.
+ *
+ * The release zip unpacks to "banners-and-popups/". If a site installed the
+ * plugin under another folder name (for example "banners-and-popups-main"
+ * from GitHub's "Download ZIP"), WordPress would install the update in a new
+ * folder and then fail to reactivate the plugin at its old path. Renaming the
+ * unpacked folder to the current one keeps the path, so it stays active.
+ *
+ * @param string|WP_Error $source        Path of the unpacked update.
+ * @param string          $remote_source Folder the package was unpacked into.
+ * @param WP_Upgrader     $upgrader      Upgrader.
+ * @param array           $hook_extra    Details of the update.
+ * @return string|WP_Error
+ */
+function bap_keep_plugin_folder( $source, $remote_source, $upgrader, $hook_extra = array() ) {
+	global $wp_filesystem;
+
+	$plugin = plugin_basename( BAP_PLUGIN_FILE );
+	if ( is_wp_error( $source ) || empty( $hook_extra['plugin'] ) || $plugin !== $hook_extra['plugin'] || ! $wp_filesystem ) {
+		return $source;
+	}
+
+	$folder = dirname( $plugin );
+	if ( '.' === $folder || basename( $source ) === $folder ) {
+		return $source;
+	}
+
+	$new_source = trailingslashit( $remote_source ) . $folder . '/';
+	if ( $wp_filesystem->move( $source, $new_source, true ) ) {
+		return $new_source;
+	}
+
+	return new WP_Error( 'bap_rename_failed', __( 'The update could not keep the plugin\'s folder name, so it was stopped. The installed version still works.', 'banners-and-popups' ) );
+}
+add_filter( 'upgrader_source_selection', 'bap_keep_plugin_folder', 10, 4 );
