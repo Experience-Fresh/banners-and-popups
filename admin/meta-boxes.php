@@ -1,7 +1,7 @@
 <?php
 /**
- * Admin edit screen: the button field below the editor (popups), one tabbed
- * box (Rules, Style), saving, list columns and assets.
+ * Admin edit screen: the link field below the editor (popup button or banner
+ * link), one tabbed box (Rules, Style), saving, list columns and assets.
  *
  * @package BannersAndPopups
  */
@@ -137,63 +137,104 @@ function bap_render_rules_panel( $post ) {
 }
 
 /* -----------------------------------------------------------------------------
- * Button (popups): below the editor, edited in the core link dialog
+ * Link field below the editor: the popup's button, or the banner's link.
+ * Edited in the core "Insert/edit link" dialog (like ACF's link field).
  * -------------------------------------------------------------------------- */
 
 /**
- * Render the popup button field below the editor.
+ * Settings for the link field of a post type.
+ *
+ * @param string $post_type bap_banner or bap_popup.
+ * @return array
+ */
+function bap_link_field_config( $post_type ) {
+	if ( 'bap_popup' === $post_type ) {
+		return array(
+			'heading'     => __( 'Button', 'banners-and-popups' ),
+			'text'        => 'button_text',
+			'url'         => 'button_url',
+			'new_tab'     => 'button_new_tab',
+			'text_label'  => __( 'Button text', 'banners-and-popups' ),
+			'url_label'   => __( 'Button link', 'banners-and-popups' ),
+			'add'         => __( 'Add button', 'banners-and-popups' ),
+			'edit'        => __( 'Edit button', 'banners-and-popups' ),
+			'description' => __( 'Shown below the message. The button only appears when it has both text and a link.', 'banners-and-popups' ),
+		);
+	}
+
+	return array(
+		'heading'     => __( 'Link', 'banners-and-popups' ),
+		'text'        => '',
+		'url'         => 'link_url',
+		'new_tab'     => 'link_new_tab',
+		'text_label'  => '',
+		'url_label'   => __( 'Banner link', 'banners-and-popups' ),
+		'add'         => __( 'Add link', 'banners-and-popups' ),
+		'edit'        => __( 'Edit link', 'banners-and-popups' ),
+		'description' => __( 'Optional. Makes the whole banner clickable. Links inside the message still go to their own pages.', 'banners-and-popups' ),
+	);
+}
+
+/**
+ * Render the link field below the editor.
  *
  * With JavaScript the inputs are hidden and edited through the core
- * "Insert/edit link" dialog (URL or page search, link text, new tab). Without
+ * "Insert/edit link" dialog (URL or page search, text, new tab). Without
  * JavaScript the plain inputs are shown.
  *
  * @param WP_Post $post Current post.
  */
-function bap_render_button_field( $post ) {
-	if ( 'bap_popup' !== $post->post_type ) {
+function bap_render_link_field( $post ) {
+	if ( ! bap_is_plugin_post_type( $post->post_type ) ) {
 		return;
 	}
 
+	$config = bap_link_field_config( $post->post_type );
 	$values = bap_get_settings_values( $post );
+	$text   = '' !== $config['text'];
 
 	wp_nonce_field( 'bap_save_settings', 'bap_settings_nonce' );
 	?>
-	<div class="bap-link-field" id="bap-button-field">
-		<h2 class="bap-message-heading"><?php esc_html_e( 'Button', 'banners-and-popups' ); ?></h2>
+	<div class="bap-link-field" id="bap-link-field" data-has-text="<?php echo $text ? '1' : '0'; ?>">
+		<h2 class="bap-message-heading"><?php echo esc_html( $config['heading'] ); ?></h2>
 
 		<div class="bap-link-field__box">
-		<div class="bap-link-field__summary" hidden>
-			<p class="bap-link-field__preview" hidden>
-				<strong class="bap-link-field__text"></strong>
-				<a class="bap-link-field__url" href="#" target="_blank" rel="noopener noreferrer"></a>
-				<span class="bap-link-field__new-tab description" hidden><?php esc_html_e( '(opens in a new tab)', 'banners-and-popups' ); ?></span>
-			</p>
-			<p class="bap-link-field__actions">
-				<button type="button" class="button bap-link-field__edit" data-label-add="<?php esc_attr_e( 'Add button', 'banners-and-popups' ); ?>" data-label-edit="<?php esc_attr_e( 'Edit button', 'banners-and-popups' ); ?>"><?php esc_html_e( 'Add button', 'banners-and-popups' ); ?></button>
-				<button type="button" class="button-link button-link-delete bap-link-field__remove" hidden><?php esc_html_e( 'Remove', 'banners-and-popups' ); ?></button>
-			</p>
-		</div>
+			<div class="bap-link-field__summary" hidden>
+				<p class="bap-link-field__preview" hidden>
+					<?php if ( $text ) : ?>
+						<strong class="bap-link-field__text"></strong>
+					<?php endif; ?>
+					<a class="bap-link-field__url" href="#" target="_blank" rel="noopener noreferrer"></a>
+					<span class="bap-link-field__new-tab description" hidden><?php esc_html_e( '(opens in a new tab)', 'banners-and-popups' ); ?></span>
+				</p>
+				<p class="bap-link-field__actions">
+					<button type="button" class="button bap-link-field__edit" data-label-add="<?php echo esc_attr( $config['add'] ); ?>" data-label-edit="<?php echo esc_attr( $config['edit'] ); ?>"><?php echo esc_html( $config['add'] ); ?></button>
+					<button type="button" class="button-link button-link-delete bap-link-field__remove" hidden><?php esc_html_e( 'Remove', 'banners-and-popups' ); ?></button>
+				</p>
+			</div>
 
-		<table class="form-table bap-link-field__inputs" role="presentation">
-			<tr>
-				<th scope="row"><label for="bap-button-text"><?php esc_html_e( 'Button text', 'banners-and-popups' ); ?></label></th>
-				<td><input type="text" class="regular-text" id="bap-button-text" name="bap[button_text]" value="<?php echo esc_attr( $values['button_text'] ); ?>"></td>
-			</tr>
-			<tr>
-				<th scope="row"><label for="bap-button-url"><?php esc_html_e( 'Button link', 'banners-and-popups' ); ?></label></th>
-				<td>
-					<input type="text" class="large-text code" id="bap-button-url" name="bap[button_url]" value="<?php echo esc_attr( $values['button_url'] ); ?>" placeholder="https://">
-					<p>
-						<label>
-							<input type="checkbox" id="bap-button-new-tab" name="bap[button_new_tab]" value="1" <?php checked( '1', (string) $values['button_new_tab'] ); ?>>
-							<?php esc_html_e( 'Open in a new tab', 'banners-and-popups' ); ?>
-						</label>
-					</p>
-				</td>
-			</tr>
-		</table>
+			<table class="form-table bap-link-field__inputs" role="presentation">
+				<?php if ( $text ) : ?>
+					<tr>
+						<th scope="row"><label for="bap-link-text"><?php echo esc_html( $config['text_label'] ); ?></label></th>
+						<td><input type="text" class="regular-text bap-link-field__text-input" id="bap-link-text" name="bap[<?php echo esc_attr( $config['text'] ); ?>]" value="<?php echo esc_attr( $values[ $config['text'] ] ); ?>"></td>
+					</tr>
+				<?php endif; ?>
+				<tr>
+					<th scope="row"><label for="bap-link-url"><?php echo esc_html( $config['url_label'] ); ?></label></th>
+					<td>
+						<input type="text" class="large-text code bap-link-field__url-input" id="bap-link-url" name="bap[<?php echo esc_attr( $config['url'] ); ?>]" value="<?php echo esc_attr( $values[ $config['url'] ] ); ?>" placeholder="https://">
+						<p>
+							<label>
+								<input type="checkbox" class="bap-link-field__new-tab-input" name="bap[<?php echo esc_attr( $config['new_tab'] ); ?>]" value="1" <?php checked( '1', (string) $values[ $config['new_tab'] ] ); ?>>
+								<?php esc_html_e( 'Open in a new tab', 'banners-and-popups' ); ?>
+							</label>
+						</p>
+					</td>
+				</tr>
+			</table>
 
-		<p class="description"><?php esc_html_e( 'Shown below the message. The button only appears when it has both text and a link.', 'banners-and-popups' ); ?></p>
+			<p class="description"><?php echo esc_html( $config['description'] ); ?></p>
 		</div>
 
 		<?php // wpLink writes the chosen link here; the script reads it back into the fields above. ?>
@@ -201,7 +242,7 @@ function bap_render_button_field( $post ) {
 	</div>
 	<?php
 }
-add_action( 'edit_form_after_editor', 'bap_render_button_field' );
+add_action( 'edit_form_after_editor', 'bap_render_link_field' );
 
 /**
  * Make sure the link dialog markup is on the page, even if the editor's
@@ -209,14 +250,14 @@ add_action( 'edit_form_after_editor', 'bap_render_button_field' );
  */
 function bap_print_link_dialog() {
 	$screen = get_current_screen();
-	if ( $screen && 'bap_popup' === $screen->post_type && 'post' === $screen->base && class_exists( '_WP_Editors' ) ) {
+	if ( $screen && bap_is_plugin_post_type( $screen->post_type ) && 'post' === $screen->base && class_exists( '_WP_Editors' ) ) {
 		_WP_Editors::wp_link_dialog();
 	}
 }
 add_action( 'admin_footer', 'bap_print_link_dialog' );
 
 /**
- * Save the popup button and timing.
+ * Save the link field (popup button or banner link) and popup timing.
  *
  * @param int     $post_id Post ID.
  * @param WP_Post $post    Post object.
@@ -238,6 +279,7 @@ function bap_save_settings( $post_id, $post ) {
 		}
 	}
 }
+add_action( 'save_post_bap_banner', 'bap_save_settings', 10, 2 );
 add_action( 'save_post_bap_popup', 'bap_save_settings', 10, 2 );
 
 /**
@@ -511,11 +553,9 @@ function bap_admin_assets( $hook_suffix ) {
 	// SCSS mode highlights nested rules; the saved CSS is plain native nesting.
 	$code_editor = current_user_can( 'edit_css' ) ? wp_enqueue_code_editor( array( 'type' => 'text/x-scss' ) ) : false;
 
-	if ( 'bap_popup' === $screen->post_type ) {
-		// The core link dialog, used by the button field.
-		wp_enqueue_script( 'wplink' );
-		wp_enqueue_style( 'editor-buttons' );
-	}
+	// The core link dialog, used by the link field below the editor.
+	wp_enqueue_script( 'wplink' );
+	wp_enqueue_style( 'editor-buttons' );
 
 	wp_enqueue_style(
 		'bap-admin',

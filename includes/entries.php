@@ -74,6 +74,8 @@ function bap_prepare_entry( $post ) {
 		$entry['delay']          = absint( $entry['delay'] );
 		$entry['cookie_minutes'] = absint( $entry['cookie_minutes'] );
 		$entry['button_new_tab'] = '1' === (string) $entry['button_new_tab'];
+	} else {
+		$entry['link_new_tab'] = '1' === (string) $entry['link_new_tab'];
 	}
 
 	return $entry;

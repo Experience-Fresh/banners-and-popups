@@ -41,13 +41,39 @@ function bap_render_banner_markup() {
 	if ( empty( $banner ) ) {
 		return;
 	}
+
+	$has_link = '' !== $banner['link_url'];
 	?>
-	<div id="bap-banner" class="bap-banner">
+	<div id="bap-banner" class="bap-banner<?php echo $has_link ? ' bap-banner--linked' : ''; ?>">
 		<div class="bap-banner__inner">
 			<div class="bap-banner__message"><?php echo wp_kses_post( $banner['message'] ); ?></div>
 		</div>
+		<?php if ( $has_link ) : ?>
+			<?php // Covers the whole banner; links inside the message sit above it and keep working. ?>
+			<a class="bap-banner__link" href="<?php echo esc_url( $banner['link_url'] ); ?>"<?php echo $banner['link_new_tab'] ? ' target="_blank" rel="noopener"' : ''; ?>>
+				<span class="bap-sr-only"><?php echo esc_html( bap_banner_link_label( $banner ) ); ?></span>
+			</a>
+		<?php endif; ?>
 	</div>
 	<?php
+}
+
+/**
+ * Accessible name for the whole-banner link: the message as plain text
+ * (shortened), plus a note when it opens in a new tab.
+ *
+ * @param array $banner Prepared banner.
+ * @return string
+ */
+function bap_banner_link_label( $banner ) {
+	$label = wp_trim_words( $banner['message'], 20 );
+
+	if ( $banner['link_new_tab'] ) {
+		/* translators: %s: banner text. */
+		$label = sprintf( __( '%s (opens in a new tab)', 'banners-and-popups' ), $label );
+	}
+
+	return $label;
 }
 
 /**

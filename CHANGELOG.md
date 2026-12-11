@@ -2,6 +2,10 @@
 
 Newest first. Each release needs a section here before it's tagged; installed sites show it in **View version details**.
 
+## 1.0.8
+
+- Banners can link somewhere: an optional **Link** below the editor, set in the same link dialog as the popup button, makes the whole banner clickable. Links inside the message still work.
+
 ## 1.0.7
 
 - Updates keep the plugin's installed folder name. Before, a copy installed from GitHub's **Download ZIP** (folder `banners-and-popups-main`) was deactivated after updating.

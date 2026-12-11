@@ -1,5 +1,5 @@
 /**
- * Banner and popup edit screen: the popup button (link dialog), tabs, rule
+ * Banner and popup edit screen: the link field (link dialog), tabs, rule
  * rows with page search, color pickers with the theme palette, the popup
  * image picker and the CSS editor.
  */
@@ -162,20 +162,22 @@
 	}
 
 	/* -------------------------------------------------------------------------
-	 * Popup button: edited in the core "Insert/edit link" dialog (like ACF's
-	 * link field). The dialog writes an <a> into a hidden textarea; we read the
-	 * dialog's own fields back into ours.
+	 * Link field (popup button or banner link): edited in the core
+	 * "Insert/edit link" dialog, like ACF's link field. The dialog writes an <a>
+	 * into a hidden textarea; we read the dialog's own fields back into ours.
 	 * ---------------------------------------------------------------------- */
 
 	function initLinkField() {
-		var field = document.getElementById( 'bap-button-field' );
+		var field = document.getElementById( 'bap-link-field' );
 		if ( ! field || ! window.wpLink || ! document.getElementById( 'wp-link-wrap' ) ) {
 			return; // Without the dialog, the plain inputs stay visible.
 		}
 
-		var textInput = document.getElementById( 'bap-button-text' );
-		var urlInput = document.getElementById( 'bap-button-url' );
-		var newTabInput = document.getElementById( 'bap-button-new-tab' );
+		// Popups have button text; banners only have a link.
+		var hasText = field.getAttribute( 'data-has-text' ) === '1';
+		var textInput = field.querySelector( '.bap-link-field__text-input' );
+		var urlInput = field.querySelector( '.bap-link-field__url-input' );
+		var newTabInput = field.querySelector( '.bap-link-field__new-tab-input' );
 		var textarea = document.getElementById( 'bap-link-textarea' );
 		var summary = field.querySelector( '.bap-link-field__summary' );
 		var preview = field.querySelector( '.bap-link-field__preview' );
@@ -183,13 +185,15 @@
 		var removeButton = field.querySelector( '.bap-link-field__remove' );
 
 		function render() {
-			var text = textInput.value.trim();
+			var text = hasText ? textInput.value.trim() : '';
 			var url = urlInput.value.trim();
 			var has = !! ( text || url );
 			var link = preview.querySelector( '.bap-link-field__url' );
 
 			preview.hidden = ! has;
-			preview.querySelector( '.bap-link-field__text' ).textContent = text || i18n.noText;
+			if ( hasText ) {
+				preview.querySelector( '.bap-link-field__text' ).textContent = text || i18n.noText;
+			}
 			link.textContent = url || i18n.noLink;
 			if ( url ) {
 				link.setAttribute( 'href', url );
@@ -203,23 +207,30 @@
 
 		editButton.addEventListener( 'click', function () {
 			var previousEditor = window.wpActiveEditor;
+			var wrap = $( '#wp-link-wrap' );
 
 			textarea.value = '';
-			window.wpLink.open( textarea.id, urlInput.value, textInput.value );
+			window.wpLink.open( textarea.id, urlInput.value, hasText ? textInput.value : '' );
 
 			// The dialog resets its fields for plain textareas, so fill them after opening.
 			$( '#wp-link-url' ).val( urlInput.value );
-			$( '#wp-link-text' ).val( textInput.value );
+			$( '#wp-link-text' ).val( hasText ? textInput.value : '' );
 			$( '#wp-link-target' ).prop( 'checked', newTabInput.checked );
 			if ( urlInput.value && window.wpLinkL10n ) {
 				$( '#wp-link-submit' ).val( window.wpLinkL10n.update );
+			}
+			// Banners don't need link text: hide the dialog's text field.
+			if ( ! hasText ) {
+				wrap.removeClass( 'has-text-field' );
 			}
 
 			$( document ).one( 'wplink-close', function () {
 				// An empty textarea means the dialog was cancelled.
 				if ( textarea.value ) {
 					urlInput.value = $( '#wp-link-url' ).val().trim();
-					textInput.value = $( '#wp-link-text' ).val().trim();
+					if ( hasText ) {
+						textInput.value = $( '#wp-link-text' ).val().trim();
+					}
 					newTabInput.checked = $( '#wp-link-target' ).prop( 'checked' );
 					textarea.value = '';
 					render();
@@ -232,7 +243,9 @@
 		} );
 
 		removeButton.addEventListener( 'click', function () {
-			textInput.value = '';
+			if ( hasText ) {
+				textInput.value = '';
+			}
 			urlInput.value = '';
 			newTabInput.checked = false;
 			render();
