@@ -140,7 +140,7 @@
 				}
 			} );
 			records = found.map( function ( el ) {
-				return recordFor( el ) || { el: el, inline: el.style.top, written: '', ownStyle: null, dirty: true, base: null, fixed: false, after: false };
+				return recordFor( el ) || { el: el, inline: el.style.top, written: '', ownStyle: null, dirty: true, base: null, fixed: false, after: false, auto: false, shift: 0 };
 			} );
 			needsCollect = false;
 		}
@@ -154,7 +154,29 @@
 			var style = window.getComputedStyle( rec.el );
 			rec.fixed = style.position === 'fixed';
 			rec.base = isFixedish( style ) && /px$/.test( style.top ) ? parseFloat( style.top ) : null;
+			rec.auto = false;
+			rec.shift = 0;
+			if ( rec.fixed && rec.after && rec.base !== null && ! rec.el.style.top ) {
+				readAutoTop( rec );
+			}
 			rec.dirty = false;
+		}
+
+		// Some builders (Beaver Themer, for one) fix the header without giving it
+		// a top: it stays where it would sit in the page, which is below the
+		// spacer, and a transform lifts it into place. Collapse the spacer for a
+		// moment to see where the header sits without the banner.
+		function readAutoTop( rec ) {
+			var saved = spacer.style.height;
+			spacer.style.height = '0px';
+			var top = parseFloat( window.getComputedStyle( rec.el ).top );
+			var shown = rec.el.getBoundingClientRect().top;
+			spacer.style.height = saved;
+			if ( Math.abs( top - rec.base ) > 0.5 ) {
+				rec.auto = true;
+				rec.base = top;
+				rec.shift = shown - top; // what the theme's transform adds
+			}
 		}
 
 		function qualifies( rec ) {
@@ -234,7 +256,7 @@
 				if ( ! rec.after || rec.base === null || ! qualifies( rec ) ) {
 					return null;
 				}
-				var base = rec.base;
+				var base = rec.base + rec.shift; // where the theme shows it
 				if ( Math.abs( base - ( admin + height ) ) < TOP_TOLERANCE ) {
 					// The theme already pushed it below the banner it measured on load
 					// (and would leave a gap once the banner scrolls away).
@@ -242,7 +264,7 @@
 				} else if ( base > admin + TOP_TOLERANCE ) {
 					return null; // anchored lower down: not a header at the top
 				}
-				return { base: base, top: base + visible };
+				return { top: base + visible - rec.shift };
 			} );
 
 			records.forEach( function ( rec, i ) {
@@ -251,7 +273,8 @@
 				var parentMoved = records.some( function ( other, j ) {
 					return j !== i && wants[ j ] && other.el.contains( rec.el );
 				} );
-				if ( ! want || parentMoved || want.top === rec.base ) {
+				// A header without a top always needs one, or it drops below the spacer.
+				if ( ! want || parentMoved || ( want.top === rec.base && ! rec.auto ) ) {
 					restore( rec );
 					return;
 				}

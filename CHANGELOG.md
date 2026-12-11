@@ -2,6 +2,10 @@
 
 Newest first. Each release needs a section here before it's tagged; installed sites show it in **View version details**.
 
+## 1.0.10
+
+- Fixed a gap above sticky headers that are fixed without a set top position, such as Beaver Themer headers. The header stayed below where the banner had been after the banner scrolled away; it now sits flush at the top of the screen.
+
 ## 1.0.9
 
 - Fixed and sticky headers no longer jump or leave a gap below a banner. The header is moved down while the banner is visible, then slides back up as it scrolls away. This works with headers that are always fixed, sticky, or switched to fixed by the theme as you scroll.
