@@ -49,6 +49,37 @@
   color: inherit;
 }
 
+/* Whole-banner link (optional): covers the banner. Links inside the message
+   sit above it, so they still go to their own pages. */
+.bap-banner__link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: inherit;
+}
+
+.bap-banner__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.bap-banner--linked .bap-banner__message a {
+  position: relative;
+  z-index: 2;
+}
+
+.bap-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Links follow the banner's text color so they stay readable on any background. */
 .bap-banner__message a {
   color: var(--bap-banner-link-color, inherit);

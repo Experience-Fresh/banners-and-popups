@@ -17,6 +17,7 @@ Everything is under **Banners and Popups** in the admin menu, with separate **Ba
 
 - **Title:** a name for the admin only. Visitors never see it.
 - **Message:** the main editor. This is the text visitors see.
+- **Link** (banners only): below the editor, optional. **Add link** opens the standard WordPress link dialog, where you search for a page or post (or paste any URL) and tick **Open link in a new tab**. The whole banner then becomes clickable. Links inside the message still go to their own pages.
 - **Button** (popups only): below the editor. **Add button** opens the standard WordPress link dialog, where you search for a page or post (or paste any URL), set the button text, and tick **Open link in a new tab**. **Edit button** changes it and **Remove** clears it. The button appears when it has both text and a link.
 - **Status:** only **Published** entries appear on the site. Drafts are hidden, and **Schedule** publishes an entry at a set time.
 
@@ -151,6 +152,8 @@ For Custom CSS or theme CSS:
 |---|---|
 | `.bap-banner` | Banner wrapper |
 | `.bap-banner__message` | Banner message |
+| `.bap-banner--linked` | Added to the banner when the whole banner is a link |
+| `.bap-banner__link` | The link covering the whole banner |
 | `.bap-popup` | Popup `<dialog>` |
 | `.bap-popup--has-image` | Added to the popup when it has an image |
 | `.bap-popup__content` | Message and button area |

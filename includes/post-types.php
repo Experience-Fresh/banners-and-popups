@@ -140,15 +140,18 @@ function bap_add_popup_submenu() {
 }
 
 /**
- * Button and timing settings stored as post meta, mapped to their defaults.
- * Stored under the meta key "_bap_{name}". Banners have none.
+ * Settings stored as post meta, mapped to their defaults: the banner's link,
+ * or the popup's button and timing. Stored under the meta key "_bap_{name}".
  *
  * @param string $post_type bap_banner or bap_popup.
  * @return array<string,mixed>
  */
 function bap_get_meta_fields( $post_type ) {
 	if ( 'bap_popup' !== $post_type ) {
-		return array();
+		return array(
+			'link_url'     => '',
+			'link_new_tab' => '',
+		);
 	}
 
 	return array(
@@ -186,9 +189,11 @@ function bap_sanitize_meta( $key, $raw ) {
 
 	switch ( $key ) {
 		case 'button_url':
+		case 'link_url':
 			return esc_url_raw( $raw );
 
 		case 'button_new_tab':
+		case 'link_new_tab':
 			return '' !== $raw ? '1' : '';
 
 		case 'delay':
